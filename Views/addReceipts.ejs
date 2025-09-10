@@ -1,0 +1,115 @@
+<%- layout('layout/layout.ejs') %>
+
+<%- include('partials/navbar.ejs') %>
+
+<div class="content-wrapper">
+    <div class="container">
+
+        <div class="col-md-12">
+            <center><h4 class="header-line">Add Receipt</h4></center>    
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                <div class="panel panel-success" style="border: 0;">
+                    <div class="panel-body">
+
+                        <!-- Category Selection -->
+                        <div class="form-group">
+                            <label>Category <label style="color: red">*</label></label>
+                            <select class="form-control" required id="vehicle_category" onchange="catValue()">
+                                <option value="" disabled selected>Select Option</option>
+                                <option value="Car">Car</option>
+                                <option value="Truck">Truck</option>
+                                <option value="Bike">Bike</option>
+                                <option value="Bus">Bus</option>
+                            </select>
+                        </div>
+
+                        <!-- Vehicle Number with Detection -->
+                        <div class="form-group">
+                            <label>Vehicle Number <label style="color: red">*</label></label>
+                            <div class="input-group">
+                                <input class="form-control" type="text" autocomplete="off" id="vehicle_number" placeholder="Enter Vehicle Number" required />
+                                <button class="btn btn-primary" id="detectPlate" onclick="detectNumberPlate()">Detect</button>
+                            </div>
+                            <small class="text-muted">You can enter manually or use image detection.</small>
+                        </div>
+
+                        <!-- Image Upload for Number Plate Detection -->
+                        <div class="form-group">
+                            <label>Upload Image for Detection</label>
+                            <input type="file" class="form-control" id="numberPlateImage" accept="image/png, image/jpeg, image/jpg" />
+                        </div>
+
+                        <!-- Trip Selection -->
+                        <div class="form-group">
+                            <label>Trip <label style="color: red">*</label></label>
+                            <select class="form-control" required="required" id="trip_way">
+                                <option value="" disabled selected>Select Trip Type</option>
+                                <option value="One Way">One Way</option>
+                                <option value="Two Way">Two Way</option>
+                            </select>
+                        </div>
+
+                        <!-- Cost Input -->
+                        <div class="form-group">
+                            <label>Cost <label style="color: red">*</label></label>
+                            <input class="form-control" type="number" autocomplete="off" id="receipt_cost" placeholder="Enter Cost" required />
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="form-group text-center">
+                            <button type="submit" id="submitVehicle" class="btn btn-success">Add Receipt</button>
+                            <button type="button" id="allowVehicle" class="btn btn-primary" style="visibility: hidden;">Allow</button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footbar.ejs') %>
+
+<script type="text/javascript" src="js/addReceipt.js"></script>
+<script>
+    // Function to Detect Number Plate
+    async function detectNumberPlate() {
+    const fileInput = document.getElementById('numberPlateImage');
+    const vehicleNumberInput = document.getElementById('vehicle_number');
+    
+    if (fileInput.files.length === 0) {
+        alert('Please upload an image for detection.');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('image', fileInput.files[0]);
+
+    try {
+        const response = await fetch('/detect-number-plate', {
+            method: 'POST',
+            body: formData,
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            vehicleNumberInput.value = data.numberPlate;
+            alert('Number plate detected successfully: ' + data.numberPlate);
+        } else {
+            alert('Error: ' + data.message);
+        }
+    } catch (error) {
+        alert('Error detecting number plate: ' + error.message);
+    }
+}
+
+    // Form submission handler (placeholder for future logic)
+    document.getElementById('submitVehicle').addEventListener('click', (event) => {
+        // Add your form submission logic here
+        alert('Receipt added successfully!');
+    });
+</script>
